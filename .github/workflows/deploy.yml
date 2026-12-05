@@ -1,24 +1,43 @@
 name: github pages deploy
+
 on:
   push:
-    # 사용자님의 원본 소스코드가 있는 브랜치 이름을 적어야 합니다.
-    # 보통 main 또는 master입니다. (터미널에서 git branch로 확인 가능)
-    branches: [ main ] 
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages-deploy-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: subosito/flutter-action@v2
         with:
           channel: 'stable'
-          
-      - run: flutter build web --release --web-renderer canvaskit --base-href "/portfolio/"
-      
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze project
+        run: flutter analyze
+
+      - name: Build Flutter Web
+        run: flutter build web --release --base-href "/portfolio/"
+
+      - name: Add SPA fallback for GitHub Pages
+        run: cp build/web/index.html build/web/404.html
+
       - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v3
+        uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./build/web
-          publish_branch: gh-pages # 여기는 결과물이 갈 곳이니 그대로 둡니다.
+          publish_branch: gh-pages

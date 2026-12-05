@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
+import 'package:pf/core/theme/app_theme.dart';
 import 'package:pf/home.dart';
-import 'package:pf/theme.dart';
 
 void main() {
   runApp(const MyPortfolio());
@@ -15,11 +14,19 @@ class MyPortfolio extends StatefulWidget {
 }
 
 class _MyPortfolioState extends State<MyPortfolio> {
-  bool isDarkMode = SchedulerBinding.instance.window.platformBrightness == Brightness.dark;
+  late bool _isDarkMode;
 
-  void toggleTheme() {
+  @override
+  void initState() {
+    super.initState();
+    final brightness =
+        WidgetsBinding.instance.platformDispatcher.platformBrightness;
+    _isDarkMode = brightness == Brightness.dark;
+  }
+
+  void _toggleTheme() {
     setState(() {
-      isDarkMode = !isDarkMode;
+      _isDarkMode = !_isDarkMode;
     });
   }
 
@@ -27,11 +34,11 @@ class _MyPortfolioState extends State<MyPortfolio> {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'My Dev Portfolio',
+      title: '차부곤 | Flutter 개발자 포트폴리오',
       theme: getLightTheme(),
       darkTheme: getDarkTheme(),
-      themeMode: isDarkMode ? ThemeMode.dark : ThemeMode.light,
-      home: HomePage(),
+      themeMode: _isDarkMode ? ThemeMode.dark : ThemeMode.light,
+      home: HomePage(onToggleTheme: _toggleTheme),
     );
   }
 }
